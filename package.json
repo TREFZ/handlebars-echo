@@ -21,5 +21,8 @@
   "bugs": {
     "url": "https://github.com/TREFZ/handlebars-echo/issues"
   },
-  "homepage": "https://github.com/TREFZ/handlebars-echo#readme"
+  "homepage": "https://github.com/TREFZ/handlebars-echo#readme",
+  "files": [
+    "echo.js"
+  ]
 }

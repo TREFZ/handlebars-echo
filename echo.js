@@ -86,9 +86,13 @@ window.handlebarsEcho = window.handlebarsEcho || function handlebarsEcho(echoId)
     // find the containing LI tag from the matched
     const autocompleteSource = root.querySelector('ol');
     autocompleteItems = Array.from(autocompleteSource.children)
-      .map(branch => \`<option>\${branch.dataset.path.replace('root.', '')}</option>\`);
+      .map(branch => {
+        const option = document.createElement('option');
+        option.textContent = branch.dataset.path.replace('root.', '');
+        return option;
+      });
 
-    echoList.innerHTML = autocompleteItems.join('');
+    echoList.replaceChildren(...autocompleteItems);
     previousEchoPath = echoPath;
   }
 
@@ -159,23 +163,23 @@ const echo = (context, isRoot = true, path = 'root') => {
 
   if (Array.isArray(context)) {
     output += `
-<input id="${inputId}" data-path="${path}" type="checkbox" class="echo"  ${isRoot ? ' checked' : ''} />
+<input id="${inputId}" data-path="${escapeHTML(path)}" type="checkbox" class="echo"  ${isRoot ? ' checked' : ''} />
 <span class="type"> array:${context.length}</span> [<label for="${inputId}"></label>
-<ol>${context.map((value, index) => `<li class="array-item" data-path="${path}.${index}">${index}: ${echo(value, false, `${path}.${index}`)}</li>`).join('')}</ol>]
+<ol>${context.map((value, index) => `<li class="array-item" data-path="${escapeHTML(`${path}.${index}`)}">${index}: ${echo(value, false, `${path}.${index}`)}</li>`).join('')}</ol>]
 ${isRoot ? '</div>' : ''}
 `;
   } else if (isPlainObject(context)) {
     output += `
-<input id="${inputId}" data-path="${path}" type="checkbox" class="echo" ${isRoot ? ' checked' : ''} />
+<input id="${inputId}" data-path="${escapeHTML(path)}" type="checkbox" class="echo" ${isRoot ? ' checked' : ''} />
 {<label for="${inputId}"></label>
-<ol>${Object.entries(context).map(([key, value]) => `<li data-path="${path}.${key}"><span class="string key">"${key}"</span>: ${echo(value, false, `${path}.${key}`)}</li>`).join('')}</ol>}
+<ol>${Object.entries(context).map(([key, value]) => `<li data-path="${escapeHTML(`${path}.${key}`)}"><span class="string key">"${escapeHTML(key)}"</span>: ${echo(value, false, `${path}.${key}`)}</li>`).join('')}</ol>}
 `;
   } else if (typeof context === 'string') {
     output += `<span class="string value">"${escapeHTML(context)}"</span>`;
   } else if (typeof context === 'function') {
     output += '<span class="type value">function</span>';
   } else {
-    output += `<span class="other value">${context}</span>`;
+    output += `<span class="other value">${escapeHTML(context)}</span>`;
   }
 
   output += isRoot ? `</div>${script(echoId)}</div>` : '';

@@ -30,7 +30,8 @@ Handlebars.registerHelper('echo', echo);
 
 ## Releasing
 1. Update the version with `npm version <patch|minor|major> --no-git-tag-version` and merge the change into `master`.
-2. Publish a GitHub release with the tag `v<version>`. GitHub Actions runs the tests and publishes to npm.
+2. Publish a GitHub release with the tag `v<version>`. GitHub Actions runs the tests and stages the version on npm.
+3. Approve it under **Staged Packages** on npmjs.com, with your two-factor code.
 
 ## License
 MIT

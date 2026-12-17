@@ -17,10 +17,12 @@ test('echo', async t => {
     );
   });
 
-  // Returned markup without the fixed <style> and <script> blocks
-  const markup = value => echo(value)
-    .replace(/<style[\s\S]*?<\/style>/, '')
-    .replace(/<script[\s\S]*?<\/script>/, '');
+  // The part of the output between the fixed <style> and <script> blocks
+  const markup = value => {
+    const output = echo(value);
+    const start = output.indexOf('</style>') + '</style>'.length;
+    return output.slice(start, output.lastIndexOf('<script'));
+  };
   const hostile = '<img src=x onerror=alert(1)>';
   const escaped = '&lt;img src=x onerror=alert(1)&gt;';
 

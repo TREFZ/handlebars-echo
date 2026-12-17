@@ -1,6 +1,5 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const cheerio = require('cheerio');
 const echo = require('../echo');
 
 test('echo', async t => {
@@ -18,48 +17,37 @@ test('echo', async t => {
     );
   });
 
-  await t.test('array', () => {
-    const echoHTML = echo(['a', 'b', 'c']);
-    const $ = cheerio.load(echoHTML);
-    assert.equal($('li').length, 3);
-    assert.equal($('li:nth-of-type(1) span').text(), '"a"');
-  });
-
-  await t.test('object', () => {
-    const echoHTML = echo({ a: '1', b: '2', c: '3' });
-    const $ = cheerio.load(echoHTML);
-    assert.equal($('li').length, 3);
-  });
-
-  await t.test('core html structure', () => {
-    const echoHTML = echo({ a: '1', b: '2', c: '3' });
-    const $ = cheerio.load(echoHTML);
-
-    const $echoDiv = $('div.echo');
-    assert.equal($echoDiv.length, 1);
-
-    const echoId = $echoDiv.data('echo');
-    assert.ok(echoId.length > 0);
-
-    const $echoInput = $echoDiv.find('.echo-path-input');
-    assert.equal($echoInput.length, 1);
-
-    const $echoList = $echoDiv.find('datalist');
-    assert.equal($echoList.length, 1);
-
-    const inputListId = $echoInput.attr('list');
-    const listId = $echoList.attr('id');
-
-    assert.ok(inputListId.endsWith(echoId));
-    assert.equal(inputListId, listId);
-  });
-
   // Returned markup without the fixed <style> and <script> blocks
   const markup = value => echo(value)
     .replace(/<style[\s\S]*?<\/style>/, '')
     .replace(/<script[\s\S]*?<\/script>/, '');
   const hostile = '<img src=x onerror=alert(1)>';
   const escaped = '&lt;img src=x onerror=alert(1)&gt;';
+
+  const count = (html, pattern) => (html.match(pattern) || []).length;
+
+  await t.test('array', () => {
+    const html = markup(['a', 'b', 'c']);
+    assert.equal(count(html, /<li\b/g), 3);
+    assert.match(html, /<li [^>]*data-path="root\.0">0: <span class="string value">"a"<\/span><\/li>/);
+  });
+
+  await t.test('object', () => {
+    assert.equal(count(markup({ a: '1', b: '2', c: '3' }), /<li\b/g), 3);
+  });
+
+  await t.test('core html structure', () => {
+    const html = markup({ a: '1', b: '2', c: '3' });
+    assert.equal(count(html, /<div [^>]*class="echo"/g), 1);
+    assert.equal(count(html, /class="echo-path-input"/g), 1);
+    assert.equal(count(html, /<datalist\b/g), 1);
+
+    const [, echoId] = html.match(/<div data-echo="([^"]+)" class="echo">/);
+    const [, inputListId] = html.match(/ list="([^"]+)"/);
+    const [, listId] = html.match(/<datalist id="([^"]+)"/);
+    assert.ok(inputListId.endsWith(echoId));
+    assert.equal(inputListId, listId);
+  });
 
   await t.test('escapes object keys and their paths', () => {
     const html = markup({ [hostile]: 1 });

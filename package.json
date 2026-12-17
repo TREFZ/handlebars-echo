@@ -4,7 +4,6 @@
   "description": "Handlebars utility helper to output a navigable, visual representation of data",
   "main": "echo.js",
   "scripts": {
-    "lint": "eslint .",
     "test": "node --test ./test/*.js"
   },
   "repository": {
@@ -22,11 +21,5 @@
   "bugs": {
     "url": "https://github.com/TREFZ/handlebars-echo/issues"
   },
-  "homepage": "https://github.com/TREFZ/handlebars-echo#readme",
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "cheerio": "^1.0.0-rc.3",
-    "eslint": "^10.2.1",
-    "globals": "^17.5.0"
-  }
+  "homepage": "https://github.com/TREFZ/handlebars-echo#readme"
 }
